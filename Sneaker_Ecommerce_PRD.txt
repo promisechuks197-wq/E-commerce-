@@ -1,0 +1,165 @@
+AURUM SOLE
+PREMIUM SNEAKER E-COMMERCE PLATFORM
+Product Requirements Document (PRD)
+Version 1.0
+June 17, 2026
+Multi-brand marketplace for Nike, Adidas, and the world's leading sneaker brands
+
+1. Executive Summary
+Aurum Sole is a premium, multi-brand sneaker marketplace that brings together the world's most sought-after footwear brands, including Nike, Adidas, New Balance, Puma, Converse, Vans, and select streetwear labels, into one polished shopping destination.
+The platform is built around a gold and white visual identity that signals authenticity, quality, and exclusivity, positioning Aurum Sole as a premium alternative to generic sneaker resale sites and marketplaces. Trust, fast checkout, and verified authenticity sit at the center of the experience.
+This document defines the product vision, target users, core features, payment infrastructure, technical requirements, and rollout plan needed to design, build, and launch the platform.
+
+2. Product Vision and Goals
+2.1 Vision Statement
+To become the most trusted destination for buying authentic sneakers online, combining the breadth of a multi-brand marketplace with the polish, trust, and service quality of a premium boutique.
+2.2 Business Goals
+Launch a multi-brand sneaker marketplace offering verified authentic products from Nike, Adidas, and other major brands.
+Deliver a premium, mobile-first shopping experience with fast load times and a frictionless checkout.
+Support secure payments for both global shoppers and local markets such as Nigeria and the wider West African region.
+Build buyer trust through verified reviews, authenticity guarantees, and transparent order tracking.
+Build a scalable architecture able to handle traffic spikes during limited sneaker releases and seasonal drops.
+Reach profitability through a healthy balance of commission revenue, premium listings, and repeat purchases.
+
+3. Target Market and User Personas
+The platform targets sneaker buyers across three primary segments, with an initial launch focus on Nigeria and West Africa, followed by expansion into other global markets.
+3.1 Primary Personas
+The Collector: Sneaker enthusiasts who chase limited editions and rare releases. They care most about authentication, release notifications, and provenance of each pair.
+The Everyday Buyer: Casual shoppers looking for comfortable, stylish sneakers at a fair price. They value simple browsing, clear sizing guidance, and reliable delivery.
+The Reseller or Small Retailer: Buyers sourcing sneakers in bulk or hunting for rare pairs to resell. They need bulk pricing visibility, fast checkout, and dependable stock information.
+3.2 Market and Currency Support
+Primary launch market: Nigeria, with regional expansion across West Africa.
+Secondary markets: United Kingdom, United States, and the European Union.
+Multi-currency display and pricing, including NGN, USD, GBP, and EUR.
+
+4. Brand Identity and Design Guidelines
+The visual identity is built on a gold and white foundation that communicates premium quality and trust, supported by neutral tones that keep product photography and pricing easy to read.
+4.1 Color Palette
+Signature Gold: #D4AF37 (Logo accents, call-to-action buttons, badges, highlight borders)
+Pure White: #FFFFFF (Primary background, product photography backdrop, negative space)
+Charcoal Black: #1A1A1A (Body text, navigation bar, footer, high-contrast detail)
+Ivory Cream: #F7F2E7 (Section backgrounds, card panels, soft contrast areas)
+Deep Bronze: #8A6D1F (Headings, hover states, secondary accents)
+Slate Grey: #4A4A4A (Supporting text, captions, and secondary labels)
+4.2 Typography
+Headings: a bold, modern geometric sans-serif such as Poppins or Sora for a confident, premium feel.
+Body text: a clean, highly legible sans-serif such as Inter or the system default, set in charcoal black on white or cream backgrounds.
+Pricing and badges: medium-weight numerals with generous letter spacing for clarity at a glance.
+4.3 Visual Style Direction
+Minimalist product photography shot on white or soft cream backdrops.
+Gold foil-style accents on badges such as Limited Edition, Verified Authentic, and New Drop.
+Subtle gold gradients on primary buttons and hover states, with white or charcoal text for contrast.
+Generous white space throughout to keep the catalog feeling curated rather than cluttered.
+A simple wordmark logo, with a single gold accent stroke or a small gold sole icon as the brand mark.
+
+5. Core Features and Functional Requirements
+5.1 Homepage
+Hero banner highlighting featured drops, new arrivals, or seasonal campaigns.
+Brand shelf for quick navigation across Nike, Adidas, New Balance, Puma, Converse, Vans, and other carried brands.
+Curated collections such as Best Sellers, New Arrivals, and Limited Editions.
+Email or push notification sign-up for upcoming sneaker drops.
+5.2 Product Catalog, Search, and Filtering
+Filter by brand, size, color, price range, gender or category, and availability.
+Sort by price, popularity, newest, and relevance.
+Predictive search with autocomplete for brand names, models, and colorways.
+Pagination or infinite scroll optimized for mobile performance.
+5.3 Product Detail Page
+High-resolution image gallery with zoom and multiple angles.
+Size selector with a size guide and cross-brand size conversion.
+Stock availability per size, with a back-in-stock notification option.
+Authenticity badge, brand information, materials, and care instructions.
+Customer ratings and written reviews, including verified purchase tagging.
+Add to cart, add to wishlist, and a one-click buy-now option.
+5.4 Shopping Cart and Checkout
+Persistent cart that syncs across devices for logged-in users.
+Guest checkout alongside account-based checkout.
+Real-time shipping cost and delivery estimate at checkout.
+Promo code and gift card support.
+Order summary with itemized pricing, taxes, and shipping before payment confirmation.
+5.5 User Accounts
+Sign up and login via email, phone number, or social login.
+Order history, saved addresses, and saved payment methods.
+Wishlist and saved-for-later items.
+Notification preferences for drops, order status, and promotions.
+5.6 Reviews and Trust Signals
+Verified purchase reviews with photo upload support.
+Authenticity guarantee messaging on every product listing.
+Return and exchange policy clearly displayed at the product and checkout level.
+5.7 Order Tracking and Notifications
+Real-time order status from confirmation through delivery.
+Email and SMS notifications for order confirmation, shipping, and delivery.
+Self-service returns and refund requests from the order history page.
+5.8 Admin and Vendor Dashboard
+Inventory management across brands, sizes, and warehouses.
+Order management, refunds, and dispute handling.
+Sales analytics by brand, category, and region.
+Tools for managing promotions, featured collections, and drop scheduling.
+
+6. Payment Methods and Checkout Requirements
+6.1 Supported Payment Methods
+Debit and Credit Cards (Visa, Mastercard) via Stripe/Paystack - Global
+Local Cards and Bank Transfer via Paystack/Flutterwave - Nigeria & West Africa
+Mobile Money via Flutterwave/Paystack - West & East Africa
+Digital Wallets (Apple Pay, Google Pay) - Global
+PayPal - US, UK, and EU
+Buy Now, Pay Later (Klarna or regional partner) - Select markets
+Cash on Delivery - Select local areas (optional)
+6.2 Checkout and Payment Requirements
+Guest checkout must be available alongside the standard account-based checkout.
+Saved payment methods for returning customers, stored securely through the payment provider.
+All transactions encrypted in transit and at rest, with no raw card data touching Aurum Sole's application servers.
+Automatic currency conversion and display based on the buyer's detected region.
+Built-in fraud detection and risk scoring through the chosen payment gateway.
+Automated refund workflow tied to order cancellations, returns, and disputes.
+Order confirmation sent by email and SMS immediately after successful payment.
+Failed payment handling with clear error messaging and a retry path.
+
+7. Technical Requirements
+7.1 Suggested Technology Stack
+Frontend: React or Next.js, fully responsive, with progressive web app support.
+Backend: Node.js or Django, exposing a REST or GraphQL API.
+Database: PostgreSQL or MySQL, with Redis for cart sessions and caching.
+Hosting and infrastructure: cloud hosting with a CDN.
+7.2 Key Integrations
+Payment gateways: Stripe, Paystack, Flutterwave, and PayPal.
+Logistics and shipping APIs.
+Email and SMS providers.
+Analytics platforms.
+7.3 Security Requirements
+SSL or TLS encryption.
+PCI DSS compliant handling of payment data.
+Two-factor authentication.
+Role-based access control.
+
+8. Non-Functional Requirements
+8.1 Performance: Average page load time under three seconds on mobile.
+8.2 Scalability: Handle sudden traffic spikes during drops.
+8.3 Accessibility: WCAG 2.1 Level AA compliance.
+8.4 SEO: Clean URLs, structured product data, and sitemap.
+
+9. High-Level User Flow
+1. Browse/search for a sneaker.
+2. View product page, select size, check authenticity and review info.
+3. Add item to cart/wishlist.
+4. Checkout as guest or login.
+5. Select payment and complete payment.
+6. Receive order confirmation.
+7. Track order through to delivery.
+8. Leave a verified review.
+
+10. Success Metrics and KPIs
+Conversion rate: 2% to 4%
+Cart abandonment: Below 60%
+Repeat purchase: 25% within 6 months
+AOV: Upward trend
+CSAT: Above 85%
+
+11. Assumptions, Constraints, and Risks
+11.1 Assumptions: Supplier partnerships established; payment gateways operational.
+11.2 Constraints: Budget and timeline.
+11.3 Risks: Counterfeit inventory; payment fraud; shipping delays; currency fluctuations.
+
+12. Roadmap and Phased Rollout
+Phase 1 (MVP): Core catalog, card & bank transfer payments, basic accounts, tracking.
+Phase 2: Wishlist, verified reviews, SMS tracking, multi-currency, PayPal.
+Phase 3: Buy Now Pay Later, loyalty program, mobile app, AI recommendations.
