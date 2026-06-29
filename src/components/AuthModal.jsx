@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { X, Mail, Lock, User, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode = "login" }) {
@@ -9,8 +9,11 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const timerRef = useRef(null);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, []);
 
   const resetForm = () => {
     setEmail(""); setPassword(""); setName(""); setError(""); setShowPassword(false);
@@ -21,14 +24,16 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
     setMode(newMode);
   };
 
+  if (!isOpen) return null;
+
   const getUsers = () => {
     try {
-      return JSON.parse(localStorage.getItem("aurum_users")) || [];
+      return JSON.parse(localStorage.getItem("kickrift_users")) || [];
     } catch { return []; }
   };
 
   const saveUsers = (users) => {
-    localStorage.setItem("aurum_users", JSON.stringify(users));
+    localStorage.setItem("kickrift_users", JSON.stringify(users));
   };
 
   const handleSubmit = (e) => {
@@ -37,7 +42,7 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
     setLoading(true);
 
     // Simulate network delay
-    setTimeout(() => {
+    timerRef.current = setTimeout(() => {
       const users = getUsers();
 
       if (mode === "signup") {
@@ -64,7 +69,8 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
         saveUsers(updatedUsers);
 
         // Log in
-        const { password: _, ...safeUser } = newUser;
+        const safeUser = { ...newUser };
+        delete safeUser.password;
         onAuth(safeUser);
         setLoading(false);
         resetForm();
@@ -78,7 +84,8 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
         );
         if (!user) { setError("Invalid email or password. Please try again."); setLoading(false); return; }
 
-        const { password: _, ...safeUser } = user;
+        const safeUser = { ...user };
+        delete safeUser.password;
         onAuth(safeUser);
         setLoading(false);
         resetForm();
@@ -106,7 +113,7 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
             {mode === "login" ? "Welcome Back" : "Create Account"}
           </h3>
           <p className="text-xs text-cream/40 mt-1 font-semibold">
-            {mode === "login" ? "Sign in to access your collection" : "Join Aurum for early access & loyalty rewards"}
+            {mode === "login" ? "Sign in to access your collection" : "Join Kickrift for early access & loyalty rewards"}
           </p>
         </div>
 
@@ -126,7 +133,7 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
                 <input
                   type="text"
                   placeholder="Your full name"
-                  className="as-input pl-10 text-xs bg-ink-3 border-white/10"
+                  className="as-input !pl-10 text-xs bg-ink-3 border-white/10"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -142,7 +149,7 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
               <input
                 type="email"
                 placeholder="you@email.com"
-                className="as-input pl-10 text-xs bg-ink-3 border-white/10"
+                className="as-input !pl-10 text-xs bg-ink-3 border-white/10"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -157,7 +164,7 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder={mode === "signup" ? "Create a password (6+ chars)" : "Enter your password"}
-                className="as-input pl-10 pr-10 text-xs bg-ink-3 border-white/10"
+                className="as-input !pl-10 !pr-10 text-xs bg-ink-3 border-white/10"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -212,7 +219,7 @@ export default function AuthModal({ isOpen, onClose, onAuth, mode: initialMode =
 
         <div className="px-6 pb-5 text-center">
           <p className="text-[10px] text-cream/25 font-semibold">
-            By continuing, you agree to Aurum&apos;s Terms of Service and Privacy Policy.
+            By continuing, you agree to Kickrift&apos;s Terms of Service and Privacy Policy.
           </p>
         </div>
       </div>

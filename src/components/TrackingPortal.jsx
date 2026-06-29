@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Search, MapPin, Truck, ShieldCheck, CheckCircle2, Package, Clock, ShieldAlert } from "lucide-react";
 import SneakerMark from "./SneakerMark";
 
@@ -41,7 +41,8 @@ export default function TrackingPortal({ ordersDatabase, initialOrderId = "", cu
       <form onSubmit={handleSearch} className="mb-10 max-w-md mx-auto">
         <div className="relative w-full flex items-center bg-ink-2 border border-white/10 rounded-full p-1.5 focus-within:border-gold transition-colors">
           <Search size={18} className="text-cream/40 ml-3 shrink-0 pointer-events-none" />
-          <input className="as-input bg-transparent border-none text-sm pl-2 py-1.5 focus:bg-transparent" placeholder="Enter Order ID (e.g., AS-123456)" value={searchId} onChange={(e) => setSearchId(e.target.value)} />
+          <label htmlFor="tracking-search" className="sr-only">Order ID</label>
+          <input id="tracking-search" className="as-input bg-transparent border-none text-sm pl-2 py-1.5 focus:bg-transparent" placeholder="Enter Order ID (e.g., AS-123456)" value={searchId} onChange={(e) => setSearchId(e.target.value)} />
           <button type="submit" className="btn-gold py-2 px-6 text-xs font-bold shrink-0">Track</button>
         </div>
         {searchError && (
@@ -65,8 +66,12 @@ export default function TrackingPortal({ ordersDatabase, initialOrderId = "", cu
           </div>
 
           <div className="bg-ink-3 border border-white/10 rounded-xl p-4 flex gap-4 items-center">
-            <div className="w-16 h-16 rounded-lg bg-ink-2 border border-white/10 flex items-center justify-center shrink-0">
-              <SneakerMark color={activeOrder.items[0]?.product.accent || "var(--gold)"} className="w-12 h-8" />
+            <div className="w-16 h-16 rounded-lg bg-ink-2 border border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1">
+              {activeOrder.items[0]?.product.image ? (
+                <img src={activeOrder.items[0]?.product.image} alt={activeOrder.items[0]?.product.name} className="w-full h-full object-contain filter drop-shadow(0 2px 4px rgba(0,0,0,0.2))" />
+              ) : (
+                <SneakerMark color={activeOrder.items[0]?.product.accent || "var(--gold)"} className="w-12 h-8" />
+              )}
             </div>
             <div className="flex-1 min-w-0">
               <span className="as-mono text-[9px] uppercase font-bold text-cream/40">Sourced Item</span>

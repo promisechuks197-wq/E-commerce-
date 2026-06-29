@@ -1,5 +1,4 @@
-import React from "react";
-import { X, User, MapPin, Heart, History, ExternalLink } from "lucide-react";
+import { X, MapPin, Heart, History, ExternalLink } from "lucide-react";
 import SneakerMark from "./SneakerMark";
 
 export default function UserProfileModal({ isOpen, onClose, wishlist, products, orders, onRemoveFromWishlist, onTrackOrder, onProductClick, currencySymbol, currencyRate, user }) {
@@ -12,7 +11,7 @@ export default function UserProfileModal({ isOpen, onClose, wishlist, products, 
   return (
     <div className="as-overlay flex items-center justify-center p-4 z-50 overflow-y-auto">
       <div className="bg-ink-2 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl relative max-h-[90vh] flex flex-col text-left border border-white/10">
-        <button className="absolute top-4 right-4 as-icon-btn z-10 bg-ink-3 border border-white/10 text-cream" onClick={onClose}><X size={20} /></button>
+        <button className="absolute top-4 right-4 as-icon-btn z-10 bg-ink-3 border border-white/10 text-cream" onClick={onClose} aria-label="Close"><X size={20} /></button>
 
         <div className="bg-ink-3 p-6 border-b border-white/10 flex flex-col sm:flex-row items-center gap-4 select-none">
           <div className="w-16 h-16 rounded-full bg-ink-2 border-2 border-gold flex items-center justify-center shrink-0">
@@ -37,8 +36,12 @@ export default function UserProfileModal({ isOpen, onClose, wishlist, products, 
               <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
                 {wishlistedProducts.map((p) => (
                   <div key={p.id} className="flex items-center gap-3 p-2 bg-ink-3 border border-white/10 rounded-xl hover:border-gold cursor-pointer transition-colors" onClick={() => onProductClick(p)}>
-                    <div className="w-12 h-12 bg-ink-2 rounded-lg border border-white/10 flex items-center justify-center shrink-0">
-                      <SneakerMark color={p.accent || "var(--gold)"} className="w-9 h-6" />
+                    <div className="w-12 h-12 bg-ink-2 rounded-lg border border-white/10 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                      {p.image ? (
+                        <img src={p.image} alt={p.name} className="w-full h-full object-contain filter drop-shadow(0 2px 4px rgba(0,0,0,0.2))" />
+                      ) : (
+                        <SneakerMark color={p.accent || "var(--gold)"} className="w-9 h-6" />
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h5 className="font-bold text-xs text-cream truncate">{p.name}</h5>

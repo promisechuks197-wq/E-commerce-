@@ -1,8 +1,17 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo, Fragment } from "react";
 import { Heart, Search, Star, ArrowUpDown } from "lucide-react";
-import SneakerMark from "./SneakerMark";
+import ProductImage from "./ProductImage";
 
 const BRANDS = ["All", "Nike", "Adidas", "New Balance", "Puma", "Converse", "Vans"];
+
+const brandConfig = {
+  Nike: { color: "#111111", tagline: "Just Do It." },
+  Adidas: { color: "#000000", tagline: "Impossible Is Nothing." },
+  "New Balance": { color: "#8C8577", tagline: "Fearlessly Independent." },
+  Puma: { color: "#1a1a1a", tagline: "Forever Faster." },
+  Converse: { color: "#1a1a1a", tagline: "Shoes for the Revolution." },
+  Vans: { color: "#1a1a1a", tagline: "Off The Wall." },
+};
 
 function Stars({ rating, size = 12 }) {
   return (
@@ -17,6 +26,27 @@ function Stars({ rating, size = 12 }) {
         />
       ))}
     </span>
+  );
+}
+
+function BrandHeader({ brand, count }) {
+  const config = brandConfig[brand] || { color: "#c9a227", tagline: "" };
+  return (
+    <div className="col-span-full mb-2 mt-8 first:mt-0">
+      <div className="flex items-center gap-4 border-b border-white/10 pb-4">
+        <div
+          className="w-12 h-12 rounded-xl flex items-center justify-center"
+          style={{ background: `linear-gradient(135deg, ${config.color}, ${config.color}cc)` }}
+        >
+          <span className="as-serif text-white text-lg font-bold">{brand.charAt(0)}</span>
+        </div>
+        <div>
+          <h3 className="as-serif text-2xl sm:text-3xl font-medium text-cream">{brand}</h3>
+          <p className="text-xs text-cream/40 font-medium mt-0.5">{config.tagline} &middot; {count} {count === 1 ? "style" : "styles"}</p>
+        </div>
+        <div className="ml-auto h-px flex-1 bg-gradient-to-r from-white/10 to-transparent hidden sm:block" />
+      </div>
+    </div>
   );
 }
 
@@ -54,6 +84,87 @@ export default function Catalog({
 
     return items;
   }, [products, activeBrand, query, sortBy]);
+
+  // Group by brand when "All" is selected
+  const groupedProducts = useMemo(() => {
+    if (activeBrand !== "All") return null;
+    const groups = {};
+    processedProducts.forEach((p) => {
+      if (!groups[p.brand]) groups[p.brand] = [];
+      groups[p.brand].push(p);
+    });
+    return groups;
+  }, [processedProducts, activeBrand]);
+
+  const renderProductCard = (p) => {
+    const isWishlisted = wishlist.has(p.id);
+    const accentColor = p.accent || "var(--gold)";
+    return (
+      <div key={p.id} className="as-card flex flex-col group">
+        {/* Visual Header */}
+        <div
+          className="relative p-6 cursor-pointer flex flex-col items-center justify-center h-52 overflow-hidden"
+          style={{ background: "var(--ink-3)" }}
+          onClick={() => onProductClick(p)}
+        >
+          <div className="flex justify-between items-center absolute top-4 left-4 right-4 z-10">
+            {p.badge ? (
+              <span className="as-badge as-mono text-[9px]">{p.badge}</span>
+            ) : (
+              <span className="w-1 h-1" />
+            )}
+            <button
+              className="as-icon-btn bg-ink-2 border border-white/10 shadow-sm z-10"
+              onClick={(e) => { e.stopPropagation(); onToggleWishlist(p.id); }}
+              aria-label="Wishlist toggle"
+            >
+              <Heart size={14} fill={isWishlisted ? "var(--gold)" : "none"} color={isWishlisted ? "var(--gold)" : "var(--cream)"} />
+            </button>
+          </div>
+          <ProductImage
+            className="w-full h-full absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-110"
+            accentColor={accentColor}
+            image={p.image}
+            name={p.name}
+            brand={p.brand}
+          />
+        </div>
+
+        {/* Details */}
+        <div className="p-5 flex flex-col flex-1 text-left">
+          <span className="as-mono text-[9px] uppercase font-bold text-cream/40">{p.brand}</span>
+          <h3 className="as-serif text-lg font-medium text-cream mt-1 group-hover:text-gold-light transition-colors duration-150">
+            {p.name}
+          </h3>
+          {p.blurb && (
+            <p className="text-xs text-cream/50 mt-1.5 leading-relaxed line-clamp-2">{p.blurb}</p>
+          )}
+          <div className="flex items-center gap-1.5 mt-1.5">
+            <Stars rating={p.rating} />
+            <span className="text-[10px] text-cream/40 font-bold">({p.reviews})</span>
+          </div>
+          <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+            <div className="flex items-baseline gap-2">
+              <span className="as-mono text-gold-light font-medium text-base">
+                {currencySymbol}{formatPrice(p.price).toLocaleString()}
+              </span>
+              {p.was && (
+                <span className="line-through text-[11px] text-cream/30 font-bold">
+                  {currencySymbol}{formatPrice(p.was).toLocaleString()}
+                </span>
+              )}
+            </div>
+            <button
+              className="btn-gold py-1.5 px-4 text-xs justify-center"
+              onClick={() => onAddToCart(p)}
+            >
+              Add
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <section id="catalog" className="px-5 lg:px-12 py-12 lg:py-20 max-w-[1180px] mx-auto select-none">
@@ -122,71 +233,20 @@ export default function Catalog({
             Reset Catalog
           </button>
         </div>
-      ) : (
+      ) : activeBrand !== "All" ? (
+        // Single brand view
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          {processedProducts.map((p) => {
-            const isWishlisted = wishlist.has(p.id);
-            const accentColor = p.accent || "var(--gold)";
-            return (
-              <div key={p.id} className="as-card flex flex-col group">
-                {/* Visual Header */}
-                <div
-                  className="relative p-6 cursor-pointer flex flex-col items-center justify-center h-52 overflow-hidden"
-                  style={{ background: "var(--ink-3)" }}
-                  onClick={() => onProductClick(p)}
-                >
-                  <div className="flex justify-between items-start w-full absolute top-4 left-4 right-4">
-                    {p.badge ? (
-                      <span className="as-badge as-mono text-[9px]">{p.badge}</span>
-                    ) : (
-                      <span className="w-1 h-1" />
-                    )}
-                    <button
-                      className="as-icon-btn bg-ink-2 border border-white/10 shadow-sm z-10"
-                      onClick={(e) => { e.stopPropagation(); onToggleWishlist(p.id); }}
-                      aria-label="Wishlist toggle"
-                    >
-                      <Heart size={14} fill={isWishlisted ? "var(--gold)" : "none"} color={isWishlisted ? "var(--gold)" : "var(--cream)"} />
-                    </button>
-                  </div>
-                  <SneakerMark
-                    color={accentColor}
-                    className="w-[85%] h-24 transition-all duration-500 ease-out group-hover:scale-110"
-                  />
-                </div>
-
-                {/* Details */}
-                <div className="p-5 flex flex-col flex-1 text-left">
-                  <span className="as-mono text-[9px] uppercase font-bold text-cream/40">{p.brand}</span>
-                  <h3 className="as-serif text-lg font-medium text-cream mt-1 group-hover:text-gold-light transition-colors duration-150">
-                    {p.name}
-                  </h3>
-                  <div className="flex items-center gap-1.5 mt-1.5">
-                    <Stars rating={p.rating} />
-                    <span className="text-[10px] text-cream/40 font-bold">({p.reviews})</span>
-                  </div>
-                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
-                    <div className="flex items-baseline gap-2">
-                      <span className="as-mono text-gold-light font-medium text-base">
-                        {currencySymbol}{formatPrice(p.price).toLocaleString()}
-                      </span>
-                      {p.was && (
-                        <span className="line-through text-[11px] text-cream/30 font-bold">
-                          {currencySymbol}{formatPrice(p.was).toLocaleString()}
-                        </span>
-                      )}
-                    </div>
-                    <button
-                      className="btn-gold py-1.5 px-4 text-xs justify-center"
-                      onClick={() => onAddToCart(p)}
-                    >
-                      Add
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {processedProducts.map(renderProductCard)}
+        </div>
+      ) : (
+        // Grouped by brand view
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+          {Object.entries(groupedProducts).map(([brand, items]) => (
+            <Fragment key={brand}>
+              <BrandHeader brand={brand} count={items.length} />
+              {items.map(renderProductCard)}
+            </Fragment>
+          ))}
         </div>
       )}
     </section>

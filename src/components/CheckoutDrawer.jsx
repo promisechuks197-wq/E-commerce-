@@ -1,6 +1,8 @@
-import React, { useState } from "react";
-import { X, ShoppingBag, Minus, Plus, CreditCard, Landmark, Smartphone, Lock, CheckCircle2, Truck, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { X, ShoppingBag, Minus, Plus, CreditCard, Landmark, Smartphone, Lock, CheckCircle2, ArrowRight } from "lucide-react";
 import SneakerMark from "./SneakerMark";
+import StripeProvider from "./StripeProvider";
+import StripePaymentForm from "./StripePaymentForm";
 
 const PAYMENT_METHODS = [
   { id: "card", label: "Debit / Credit Card", sub: "Visa, Mastercard, Verve", icon: CreditCard },
@@ -12,7 +14,7 @@ const PAYMENT_METHODS = [
 export default function CheckoutDrawer({
   isOpen, onClose, cart, updateQty, removeFromCart,
   checkoutStep, setCheckoutStep, selectedPayment, setSelectedPayment,
-  currentCurrency, currencySymbol, currencyRate, onPlaceOrder, lastOrder, onTrackOrder,
+  currencySymbol, currencyRate, onPlaceOrder, lastOrder, onTrackOrder,
   user, onRequireLogin,
 }) {
   const [shippingName, setShippingName] = useState("");
@@ -37,14 +39,18 @@ export default function CheckoutDrawer({
   const shippingCostUsd = getShippingCostUsd();
   const totalCostUsd = subtotal + shippingCostUsd;
 
-  const handleShippingSubmit = (e) => {
-    e.preventDefault();
+  const validateShipping = () => {
     if (!shippingName.trim() || !shippingEmail.trim() || !shippingAddress.trim() || !shippingCity.trim() || !shippingPhone.trim()) {
       setFormError("Please fill in all shipping details.");
-      return;
+      return false;
     }
     setFormError("");
-    setCheckoutStep("payment");
+    return true;
+  };
+
+  const handleShippingSubmit = (e) => {
+    e.preventDefault();
+    if (validateShipping()) setCheckoutStep("payment");
   };
 
   const handleOrderSubmission = () => {
@@ -94,8 +100,12 @@ export default function CheckoutDrawer({
               <div className="flex flex-col gap-4">
                 {cart.map((item) => (
                   <div key={item.cartId} className="flex gap-4 pb-4 border-b border-white/5 last:border-b-0">
-                    <div className="w-20 h-20 rounded-xl flex items-center justify-center shrink-0 border border-white/10 bg-ink-3">
-                      <SneakerMark color={item.product.accent || "var(--gold)"} className="w-14 h-10" />
+                    <div className="w-20 h-20 rounded-xl flex items-center justify-center shrink-0 border border-white/10 bg-ink-3 overflow-hidden p-2">
+                      {item.product.image ? (
+                        <img src={item.product.image} alt={item.product.name} className="w-full h-full object-contain filter drop-shadow(0 4px 6px rgba(0,0,0,0.25))" />
+                      ) : (
+                        <SneakerMark color={item.product.accent || "var(--gold)"} className="w-14 h-10" />
+                      )}
                     </div>
                     <div className="flex-1 flex flex-col justify-between">
                       <div>
@@ -161,7 +171,7 @@ export default function CheckoutDrawer({
                     { id: "standard", title: "Standard Shipping", desc: "3-7 business days", cost: subtotal >= 150 ? "FREE" : `${currencySymbol}${formatPrice(8)}` },
                     { id: "express", title: "Express Air Freight", desc: "1-3 business days", cost: `${currencySymbol}${formatPrice(20)}` },
                   ].map((m) => (
-                    <div key={m.id} onClick={() => setShippingMethod(m.id)} className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer hover:border-gold transition-colors ${shippingMethod === m.id ? "border-gold bg-gold/5" : "border-white/10"}`}>
+                    <button key={m.id} type="button" onClick={() => setShippingMethod(m.id)} className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer hover:border-gold transition-colors w-full text-left bg-transparent ${shippingMethod === m.id ? "border-gold bg-gold/5" : "border-white/10"}`}>
                       <div className="flex items-center gap-2.5">
                         <div className={`as-radio ${shippingMethod === m.id ? "active" : ""}`} />
                         <div>
@@ -170,7 +180,7 @@ export default function CheckoutDrawer({
                         </div>
                       </div>
                       <span className="as-mono text-xs font-bold text-gold-light">{m.cost}</span>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -187,20 +197,35 @@ export default function CheckoutDrawer({
                   const Icon = m.icon;
                   const active = selectedPayment === m.id;
                   return (
-                    <div key={m.id} className={`as-pay-option ${active ? "active" : ""}`} onClick={() => setSelectedPayment(m.id)}>
+                    <button key={m.id} type="button" className={`as-pay-option w-full text-left bg-transparent border-none p-0 cursor-pointer ${active ? "active" : ""}`} onClick={() => setSelectedPayment(m.id)}>
                       <div className={`as-radio ${active ? "active" : ""}`} />
                       <Icon size={18} className="text-gold shrink-0" />
                       <div className="flex-1 text-left">
                         <p className="text-xs font-bold text-cream">{m.label}</p>
                         <p className="text-[10px] text-cream/40 font-semibold">{m.sub}</p>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
-              <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/10 text-[10px] text-cream/40 font-semibold select-none">
-                <Lock size={12} className="text-gold" /> PCI DSS Compliant &bull; 256-bit SSL secured
-              </div>
+
+              {/* Stripe Card Element */}
+              {selectedPayment === "card" && (
+                <StripeProvider amount={totalCostUsd}>
+                  <div className="mt-4 pt-3 border-t border-white/10">
+                    <p className="text-[10px] font-bold text-cream/40 uppercase mb-3">Enter Card Details</p>
+                    <StripePaymentForm
+                      onPaymentSuccess={handleOrderSubmission}
+                    />
+                  </div>
+                </StripeProvider>
+              )}
+
+              {selectedPayment !== "card" && (
+                <div className="flex items-center gap-2 mt-4 pt-3 border-t border-white/10 text-[10px] text-cream/40 font-semibold select-none">
+                  <Lock size={12} className="text-gold" /> PCI DSS Compliant &bull; 256-bit SSL secured
+                </div>
+              )}
             </div>
           )}
 
@@ -253,14 +278,17 @@ export default function CheckoutDrawer({
             {checkoutStep === "shipping" && (
               <div className="flex gap-3">
                 <button className="btn-outline flex-1 justify-center text-xs" onClick={() => setCheckoutStep("cart")}>Back</button>
-                <button className="btn-gold flex-1 justify-center" onClick={handleShippingSubmit}>Proceed to Payment</button>
+                <button className="btn-gold flex-1 justify-center" onClick={() => { if (validateShipping()) setCheckoutStep("payment"); }}>Proceed to Payment</button>
               </div>
             )}
-            {checkoutStep === "payment" && (
+            {checkoutStep === "payment" && selectedPayment !== "card" && (
               <div className="flex gap-3">
                 <button className="btn-outline flex-1 justify-center text-xs" onClick={() => setCheckoutStep("shipping")}>Back</button>
                 <button className="btn-gold flex-1 justify-center" onClick={handleOrderSubmission}>Place Order</button>
               </div>
+            )}
+            {checkoutStep === "payment" && selectedPayment === "card" && (
+              <button className="btn-outline justify-center w-full text-xs" onClick={() => setCheckoutStep("shipping")}>Back to Shipping</button>
             )}
           </div>
         )}

@@ -1,5 +1,3 @@
-import React from "react";
-
 const DEFAULT_DROPS = [
   "NIKE AIR MAX 1 — RESTOCKED IN ALL SIZES",
   "ADIDAS SAMBA OG — ONLY 3 LEFT IN SIZE 9",

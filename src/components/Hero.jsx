@@ -1,4 +1,3 @@
-import React from "react";
 import SneakerMark from "./SneakerMark";
 
 export default function Hero({ onShopNowClick, onBrowseBrandsClick }) {

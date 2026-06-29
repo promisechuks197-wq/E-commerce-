@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { X, Star, ShieldCheck, Heart, Camera, MessageSquare, HelpCircle } from "lucide-react";
-import SneakerMark from "./SneakerMark";
+import ProductImage from "./ProductImage";
 
 function Stars({ rating, size = 16, interactive = false, onRatingChange }) {
   const [hoverRating, setHoverRating] = useState(0);
@@ -16,7 +16,11 @@ function Stars({ rating, size = 16, interactive = false, onRatingChange }) {
             className={`text-gold ${interactive ? "cursor-pointer transition-transform duration-100 hover:scale-110" : ""}`}
             fill={val <= activeRating ? "var(--gold)" : "none"}
             strokeWidth={1.5}
+            tabIndex={interactive ? 0 : undefined}
+            role={interactive ? "button" : undefined}
+            aria-label={interactive ? `Rate ${val} out of 5 stars` : undefined}
             onClick={() => interactive && onRatingChange && onRatingChange(val)}
+            onKeyDown={(e) => { if (interactive && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onRatingChange && onRatingChange(val); } }}
             onMouseEnter={() => interactive && setHoverRating(val)}
             onMouseLeave={() => interactive && setHoverRating(0)}
           />
@@ -116,7 +120,7 @@ export default function ProductDetailModal({
 
         {/* LEFT: Product Display */}
         <div
-          className="md:col-span-5 p-8 flex flex-col justify-between items-center relative overflow-hidden select-none"
+          className="md:col-span-5 p-6 flex flex-col justify-between items-center relative overflow-hidden select-none"
           style={{ background: "var(--ink-3)" }}
         >
           <div className="absolute inset-0 as-glow scale-125 opacity-30 pointer-events-none" />
@@ -126,14 +130,14 @@ export default function ProductDetailModal({
               <Heart size={18} fill={isWishlisted ? "var(--gold)" : "none"} color={isWishlisted ? "var(--gold)" : "var(--cream)"} />
             </button>
           </div>
-          <div className="relative w-full py-10 flex items-center justify-center flex-1 z-10">
-            <SneakerMark color={product.accent || "var(--gold)"} className="w-full h-36 drop-shadow-2xl" />
+          <div className="relative w-full z-10 overflow-hidden">
+            <ProductImage accentColor={product.accent || "var(--gold)"} image={product.image} name={product.name} brand={product.brand} />
           </div>
           <div className="w-full flex flex-col items-center gap-1.5 z-10 bg-ink/60 backdrop-blur-sm rounded-xl p-3 border border-white/10">
             <span className="as-mono text-[9px] uppercase tracking-wider text-cream/40">Authentication Guarantee</span>
             <div className="flex items-center gap-1.5 text-xs font-bold text-cream">
               <ShieldCheck size={16} className="text-gold" />
-              Verified Authentic By Aurum Experts
+              Verified Authentic By Kickrift Experts
             </div>
           </div>
         </div>

@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function SneakerMark({ color = "var(--gold)", className = "", strokeWidth = 3 }) {
   return (
     <svg viewBox="0 0 440 320" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">

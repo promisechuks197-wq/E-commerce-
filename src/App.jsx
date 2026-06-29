@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import Navbar from "./components/Navbar";
 import Marquee from "./components/Marquee";
 import Hero from "./components/Hero";
@@ -9,19 +9,21 @@ import UserProfileModal from "./components/UserProfileModal";
 import TrackingPortal from "./components/TrackingPortal";
 import AdminDashboard from "./components/AdminDashboard";
 import AuthModal from "./components/AuthModal";
-import SneakerMark from "./components/SneakerMark";
-import { ShieldCheck, Lock, Truck, RotateCcw, ArrowUp } from "lucide-react";
+import Cursor from "./components/Cursor";
+import { ShieldCheck, Lock, Truck, RotateCcw } from "lucide-react";
 
 const INITIAL_PRODUCTS = [
-  { id: 1, brand: "Nike", name: "Air Force 1 '07", price: 130, was: null, badge: "Best Seller", accent: "#c9a227", rating: 4.8, reviews: 312, sizes: [7, 8, 9, 10, 11, 12], blurb: "Crisp white leather with a gold heel tab and premium stitch details." },
-  { id: 2, brand: "Adidas", name: "Samba OG", price: 110, was: null, badge: "Restocked", accent: "#f3ebd9", rating: 4.7, reviews: 241, sizes: [6, 7, 8, 9, 10, 11], blurb: "Classic terrace silhouette in cream suede and black stripes." },
-  { id: 3, brand: "New Balance", name: "990v6", price: 185, was: null, badge: "New Arrival", accent: "#8a6d3b", rating: 4.9, reviews: 158, sizes: [7, 8, 9, 10, 11, 12, 13], blurb: "Made in USA cushioning with iconic grey overlays and gold trim." },
-  { id: 4, brand: "Nike", name: "Air Max 1", price: 150, was: null, badge: "Limited", accent: "#e8c766", rating: 4.6, reviews: 97, sizes: [7, 8, 9, 10, 11, 12], blurb: "Visible Air cushioning in bronze mudguards and clean mesh panels." },
-  { id: 5, brand: "Adidas", name: "Ultraboost Light", price: 190, was: null, badge: "Best Seller", accent: "#c9a227", rating: 4.7, reviews: 204, sizes: [6, 7, 8, 9, 10, 11, 12], blurb: "Ultralight energy-return foam, perfect for daily wear or performance." },
-  { id: 6, brand: "Converse", name: "Chuck 70", price: 95, was: 110, badge: "Sale", accent: "#f3ebd9", rating: 4.5, reviews: 176, sizes: [5, 6, 7, 8, 9, 10, 11], blurb: "Heavy-grade vintage canvas high-top in natural ivory." },
-  { id: 7, brand: "Puma", name: "Suede Classic", price: 80, was: null, badge: "New Arrival", accent: "#e8c766", rating: 4.4, reviews: 88, sizes: [7, 8, 9, 10, 11, 12], blurb: "Vibrant soft suede upper with a metallic gold formstrip." },
-  { id: 8, brand: "Vans", name: "Old Skool", price: 70, was: null, badge: "Best Seller", accent: "#8a6d3b", rating: 4.6, reviews: 265, sizes: [5, 6, 7, 8, 9, 10, 11, 12], blurb: "Classic skate shoe with signature leather side stripe." },
+  { id: 1, brand: "Nike", name: "Air Force 1 '07 Premium", price: 250, was: null, badge: "Limited Gold", accent: "#D4AF37", rating: 4.9, reviews: 312, sizes: [7, 8, 9, 10, 11, 12], blurb: "A luxurious gold-accented classic, featuring premium materials finished in brushed gold tones with a hand-stitched leather welt.", image: "/images/nike_air_force_1_gold.png" },
+  { id: 2, brand: "Adidas", name: "Samba OG", price: 110, was: null, badge: "Restocked", accent: "#f3ebd9", rating: 4.7, reviews: 241, sizes: [6, 7, 8, 9, 10, 11], blurb: "Classic terrace silhouette in cream suede and black stripes.", image: "/images/adidas_samba_og.png" },
+  { id: 3, brand: "New Balance", name: "990v6", price: 185, was: null, badge: "New Arrival", accent: "#8a6d3b", rating: 4.9, reviews: 158, sizes: [7, 8, 9, 10, 11, 12, 13], blurb: "Made in USA cushioning with iconic grey overlays and gold trim.", image: "/images/new_balance_990v6.png" },
+  { id: 4, brand: "Nike", name: "Air Max 1", price: 150, was: null, badge: "Limited", accent: "#e8c766", rating: 4.6, reviews: 97, sizes: [7, 8, 9, 10, 11, 12], blurb: "Visible Air cushioning in bronze mudguards and clean mesh panels.", image: "/images/nike_air_max_1.png" },
+  { id: 5, brand: "Adidas", name: "Ultraboost Light", price: 190, was: null, badge: "Best Seller", accent: "#c9a227", rating: 4.7, reviews: 204, sizes: [6, 7, 8, 9, 10, 11, 12], blurb: "Ultralight energy-return foam, perfect for daily wear or performance.", image: "/images/adidas_ultraboost_light.png" },
+  { id: 6, brand: "Converse", name: "Chuck 70", price: 95, was: 110, badge: "Sale", accent: "#f3ebd9", rating: 4.5, reviews: 176, sizes: [5, 6, 7, 8, 9, 10, 11], blurb: "Heavy-grade vintage canvas high-top in natural ivory.", image: "/images/converse_chuck_70.png" },
+  { id: 7, brand: "Puma", name: "Suede Classic", price: 80, was: null, badge: "New Arrival", accent: "#e8c766", rating: 4.4, reviews: 88, sizes: [7, 8, 9, 10, 11, 12], blurb: "Vibrant soft suede upper with a metallic gold formstrip.", image: "/images/puma_suede_classic.png" },
+  { id: 8, brand: "Vans", name: "Old Skool", price: 70, was: null, badge: "Best Seller", accent: "#8a6d3b", rating: 4.6, reviews: 265, sizes: [5, 6, 7, 8, 9, 10, 11, 12], blurb: "Classic skate shoe with signature leather side stripe.", image: "/images/vans_old_skool.png" },
+  { id: 9, brand: "Nike", name: "Gold Edition", price: 2500, was: null, badge: "Limited", accent: "#FFD700", rating: 5.0, reviews: 0, sizes: [7, 8, 9, 10, 11, 12], blurb: "Luxurious gold-plated sneaker with premium leather and 24K gold accents.", image: "/images/nike_air_force_1_gold.png" },
 ];
+
 
 const INITIAL_REVIEWS = {
   1: [
@@ -43,34 +45,60 @@ export default function App() {
   // Auth state - persisted in localStorage
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem("aurum_session");
-      return saved ? JSON.parse(saved) : null;
-    } catch { return null; }
+      const saved = localStorage.getItem("kickrift_session");
+      if (!saved) return null;
+      const parsed = JSON.parse(saved);
+      if (!parsed || !parsed.id || !parsed.email) {
+        localStorage.removeItem("kickrift_session");
+        return null;
+      }
+      return parsed;
+    } catch {
+      localStorage.removeItem("kickrift_session");
+      return null;
+    }
   });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState("login");
 
   const [products, setProducts] = useState(() => {
-    const saved = localStorage.getItem("aurum_products");
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+    try {
+      const saved = localStorage.getItem("kickrift_products");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return parsed.map(p => ({
+          ...p,
+          image: INITIAL_PRODUCTS.find(ip => ip.id === p.id)?.image || p.image
+        }));
+      }
+      return INITIAL_PRODUCTS;
+    } catch { localStorage.removeItem("kickrift_products"); return INITIAL_PRODUCTS; }
   });
   const [ordersDatabase, setOrdersDatabase] = useState(() => {
-    const saved = localStorage.getItem("aurum_orders");
-    return saved ? JSON.parse(saved) : {};
+    try {
+      const saved = localStorage.getItem("kickrift_orders");
+      return saved ? JSON.parse(saved) : {};
+    } catch { localStorage.removeItem("kickrift_orders"); return {}; }
   });
   const [wishlist, setWishlist] = useState(() => {
-    const saved = localStorage.getItem("aurum_wishlist");
-    return saved ? new Set(JSON.parse(saved)) : new Set();
+    try {
+      const saved = localStorage.getItem("kickrift_wishlist");
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch { localStorage.removeItem("kickrift_wishlist"); return new Set(); }
   });
   const [cart, setCart] = useState(() => {
-    const saved = localStorage.getItem("aurum_cart");
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem("kickrift_cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch { localStorage.removeItem("kickrift_cart"); return []; }
   });
   const [reviewsDatabase, setReviewsDatabase] = useState(() => {
-    const saved = localStorage.getItem("aurum_reviews");
-    return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
+    try {
+      const saved = localStorage.getItem("kickrift_reviews");
+      return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
+    } catch { localStorage.removeItem("kickrift_reviews"); return INITIAL_REVIEWS; }
   });
-  const [currency, setCurrency] = useState(() => localStorage.getItem("aurum_currency") || "USD");
+  const [currency, setCurrency] = useState(() => localStorage.getItem("kickrift_currency") || "USD");
 
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [checkoutStep, setCheckoutStep] = useState("cart");
@@ -80,27 +108,32 @@ export default function App() {
   const [trackOrderId, setTrackOrderId] = useState("");
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+  const pendingWishlistId = useRef(null);
 
   // Persist auth session
   useEffect(() => {
     if (user) {
-      localStorage.setItem("aurum_session", JSON.stringify(user));
+      localStorage.setItem("kickrift_session", JSON.stringify(user));
     } else {
-      localStorage.removeItem("aurum_session");
+      localStorage.removeItem("kickrift_session");
     }
   }, [user]);
 
-  useEffect(() => { localStorage.setItem("aurum_products", JSON.stringify(products)); }, [products]);
-  useEffect(() => { localStorage.setItem("aurum_orders", JSON.stringify(ordersDatabase)); }, [ordersDatabase]);
-  useEffect(() => { localStorage.setItem("aurum_wishlist", JSON.stringify(Array.from(wishlist))); }, [wishlist]);
-  useEffect(() => { localStorage.setItem("aurum_cart", JSON.stringify(cart)); }, [cart]);
-  useEffect(() => { localStorage.setItem("aurum_reviews", JSON.stringify(reviewsDatabase)); }, [reviewsDatabase]);
-  useEffect(() => { localStorage.setItem("aurum_currency", currency); }, [currency]);
+  useEffect(() => { localStorage.setItem("kickrift_products", JSON.stringify(products)); }, [products]);
+  useEffect(() => { localStorage.setItem("kickrift_orders", JSON.stringify(ordersDatabase)); }, [ordersDatabase]);
+  useEffect(() => { localStorage.setItem("kickrift_wishlist", JSON.stringify(Array.from(wishlist))); }, [wishlist]);
+  useEffect(() => { localStorage.setItem("kickrift_cart", JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem("kickrift_reviews", JSON.stringify(reviewsDatabase)); }, [reviewsDatabase]);
+  useEffect(() => { localStorage.setItem("kickrift_currency", currency); }, [currency]);
 
   useEffect(() => {
     document.body.style.overflow = (cartDrawerOpen || selectedProduct || profileModalOpen || authModalOpen) ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [cartDrawerOpen, selectedProduct, profileModalOpen, authModalOpen]);
+
+  useEffect(() => {
+    return () => { if (toastTimer.current) clearTimeout(toastTimer.current); };
+  }, []);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -113,10 +146,23 @@ export default function App() {
     setUser(authenticatedUser);
     setAuthModalOpen(false);
     showToast(`Welcome${authenticatedUser.name ? `, ${authenticatedUser.name.split(" ")[0]}` : ""}!`);
+    // Auto-add pending wishlist item after login
+    if (pendingWishlistId.current !== null) {
+      const id = pendingWishlistId.current;
+      pendingWishlistId.current = null;
+      setWishlist((prev) => {
+        if (prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.add(id);
+        showToast("Added to wishlist");
+        return next;
+      });
+    }
   };
 
   const handleLogout = () => {
     setUser(null);
+    localStorage.removeItem("kickrift_session");
     showToast("Signed out successfully");
   };
 
@@ -125,23 +171,8 @@ export default function App() {
     setAuthModalOpen(true);
   };
 
-  const openSignup = () => {
-    setAuthModalMode("signup");
-    setAuthModalOpen(true);
-  };
-
-  // Protected action: requires login
-  const requireAuth = (action) => {
-    if (!user) {
-      openLogin();
-      return false;
-    }
-    if (action) action();
-    return true;
-  };
-
   const handleToggleWishlist = (id) => {
-    if (!user) { openLogin(); return; }
+    if (!user) { pendingWishlistId.current = id; openLogin(); return; }
     setWishlist((prev) => {
       const next = new Set(prev);
       if (next.has(id)) { next.delete(id); showToast("Removed from wishlist"); }
@@ -156,13 +187,13 @@ export default function App() {
     setCart((prev) => {
       const existing = prev.find((item) => item.cartId === cartId);
       if (existing) return prev.map((item) => item.cartId === cartId ? { ...item, qty: item.qty + 1 } : item);
-      return [...prev, { cartId, product, size: chosenSize, qty: 1 }];
+      return [...prev, { cartId, product: { ...product }, size: chosenSize, qty: 1 }];
     });
     showToast(`Added ${product.brand} ${product.name} to your bag`);
   };
 
   const handleUpdateQty = (cartId, delta) => {
-    setCart((prev) => prev.map((item) => item.cartId === cartId ? { ...item, qty: Math.max(1, item.qty + delta) } : item).filter((item) => item.qty > 0));
+    setCart((prev) => prev.map((item) => item.cartId === cartId ? { ...item, qty: item.qty + delta } : item).filter((item) => item.qty > 0));
   };
 
   const handleRemoveFromCart = (cartId) => {
@@ -172,10 +203,13 @@ export default function App() {
 
   const handlePlaceOrder = (shippingDetails, totalUsd) => {
     const newOrderId = `AS-${Math.floor(100000 + Math.random() * 899999)}`;
+    const currentCart = cart;
     setOrdersDatabase((prev) => ({
       ...prev,
       [newOrderId]: {
-        id: newOrderId, items: [...cart], shipping: { ...shippingDetails, userId: user?.id },
+        id: newOrderId,
+        items: currentCart.map((item) => ({ ...item, product: { ...item.product } })),
+        shipping: { ...shippingDetails, userId: user?.id },
         total: totalUsd, paymentMethod: selectedPayment, status: "Placed",
         date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }),
       },
@@ -197,6 +231,16 @@ export default function App() {
     showToast("Inventory saved");
   };
 
+  const handleRemoveProduct = (productId) => {
+    setProducts((prev) => prev.filter((p) => p.id !== productId));
+    showToast("Product removed");
+  };
+
+  const handleAddProduct = (newProduct) => {
+    setProducts((prev) => [...prev, { ...newProduct, id: Date.now() }]);
+    showToast("Product added");
+  };
+
   const handleAddReview = (productId, newReview) => {
     setReviewsDatabase((prev) => ({ ...prev, [productId]: [newReview, ...(prev[productId] || [])] }));
     showToast("Review submitted");
@@ -206,13 +250,39 @@ export default function App() {
     setTrackOrderId(orderId);
     setView("tracking");
     setCartDrawerOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const pendingScroll = useRef(null);
+
+  useEffect(() => {
+    if (view === "storefront" && pendingScroll.current) {
+      const id = pendingScroll.current;
+      pendingScroll.current = null;
+      requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    } else if (view === "storefront") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [view]);
+
   const scrollToCatalog = () => {
-    if (view !== "storefront") setView("storefront");
-    setTimeout(() => {
+    if (view !== "storefront") {
+      pendingScroll.current = "catalog";
+      setView("storefront");
+    } else {
       document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 100);
+    }
+  };
+
+  const scrollToCraft = () => {
+    if (view !== "storefront") {
+      pendingScroll.current = "craft";
+      setView("storefront");
+    } else {
+      document.getElementById("craft")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -221,6 +291,7 @@ export default function App() {
 
   return (
     <div className="as-root min-h-screen flex flex-col justify-between selection:bg-gold selection:text-ink">
+      <Cursor />
       <Navbar
         activeBrand={activeBrand} setActiveBrand={setActiveBrand}
         query={query} setQuery={setQuery}
@@ -228,11 +299,12 @@ export default function App() {
         onWishlistClick={() => setProfileModalOpen(true)}
         onCartClick={() => { if (checkoutStep === "success") setCheckoutStep("cart"); setCartDrawerOpen(true); }}
         currentCurrency={currency} setCurrentCurrency={setCurrency}
-        onAdminClick={() => setView("admin")}
-        onTrackOrderClick={() => { setTrackOrderId(""); setView("tracking"); }}
+        onAdminClick={() => { setView("admin"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+        onTrackOrderClick={() => { setTrackOrderId(""); setView("tracking"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
         onProfileClick={() => setProfileModalOpen(true)}
-        onHomeClick={() => setView("storefront")}
+        onHomeClick={() => { setView("storefront"); window.scrollTo({ top: 0, behavior: "smooth" }); }}
         scrollToCatalog={scrollToCatalog}
+        scrollToCraft={scrollToCraft}
         user={user}
         onLoginClick={openLogin}
         onLogout={handleLogout}
@@ -243,7 +315,7 @@ export default function App() {
       <main className="flex-1">
         {view === "storefront" && (
           <>
-            <Hero onShopNowClick={scrollToCatalog} onBrowseBrandsClick={() => document.getElementById("craft")?.scrollIntoView({ behavior: "smooth" })} />
+            <Hero onShopNowClick={scrollToCatalog} onBrowseBrandsClick={scrollToCraft} />
 
             <Catalog
               products={products} activeBrand={activeBrand} setActiveBrand={setActiveBrand}
@@ -336,7 +408,8 @@ export default function App() {
                   <p className="text-sm text-ink/70 mt-2">One email a month. No noise, just new releases and restocks.</p>
                 </div>
                 <form className="flex gap-3 flex-wrap" onSubmit={(e) => { e.preventDefault(); showToast("You're on the list!"); e.target.reset(); }}>
-                  <input type="email" required placeholder="you@email.com" className="px-5 py-3.5 rounded-full border-none text-sm bg-ink/10 text-ink min-w-[240px] outline-none placeholder:text-ink/50" />
+                  <label htmlFor="newsletter-email" className="sr-only">Email address</label>
+                  <input id="newsletter-email" type="email" required placeholder="you@email.com" className="px-5 py-3.5 rounded-full border-none text-sm bg-ink/10 text-ink min-w-[240px] outline-none placeholder:text-ink/50" />
                   <button type="submit" className="bg-ink text-cream px-6 py-3.5 rounded-full text-sm font-semibold hover:opacity-85 transition-opacity">Notify Me</button>
                 </form>
               </div>
@@ -345,13 +418,14 @@ export default function App() {
         )}
 
         {view === "tracking" && (
-          <TrackingPortal ordersDatabase={ordersDatabase} initialOrderId={trackOrderId} currencySymbol={currencySymbol} currencyRate={currencyRate} />
+          <TrackingPortal key={trackOrderId || "tracking"} ordersDatabase={ordersDatabase} initialOrderId={trackOrderId} currencySymbol={currencySymbol} currencyRate={currencyRate} />
         )}
 
-        {view === "admin" && (
+        {view === "admin" && user && (
           <AdminDashboard
             orders={Object.values(ordersDatabase)} onUpdateOrderStatus={handleUpdateOrderStatus}
             products={products} onUpdateProductDetails={handleUpdateProductDetails}
+            onRemoveProduct={handleRemoveProduct} onAddProduct={handleAddProduct}
             reviewsDatabase={reviewsDatabase} currencySymbol={currencySymbol} currencyRate={currencyRate}
           />
         )}
@@ -362,22 +436,37 @@ export default function App() {
         <div className="max-w-[1180px] mx-auto px-5 lg:px-12">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 mb-12 border-b border-white/10">
             <div>
-              <span className="as-serif italic text-xl tracking-wide text-cream">
-                AUR<span className="text-gold-light">UM</span>
-              </span>
+              <button className="as-serif italic text-xl tracking-wide text-cream cursor-pointer bg-transparent border-none" onClick={() => { setView("storefront"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                KICK<span className="text-gold-light">RIFT</span>
+              </button>
               <p className="text-sm text-cream/55 max-w-[280px] mt-3 leading-relaxed">Hand-stitched footwear finished in gold, made to be resoled, not replaced.</p>
             </div>
+            {/* eslint-disable-next-line react-hooks/refs */}
             {[
-              { title: "Shop", items: ["New Arrivals", "Best Sellers", "Gift Cards"] },
-              { title: "Company", items: ["Our Craft", "Sustainability", "Careers"] },
-              { title: "Support", items: ["Size Guide", "Resole Program", "Contact"] },
+              { title: "Shop", items: [
+                { label: "New Arrivals", action: () => { setActiveBrand("All"); scrollToCatalog(); } },
+                { label: "Best Sellers", action: () => { setActiveBrand("All"); scrollToCatalog(); } },
+                { label: "Gift Cards", action: () => scrollToCatalog() },
+              ]},
+              { title: "Company", items: [
+                { label: "Our Craft", action: () => scrollToCraft() },
+                { label: "Sustainability", action: () => scrollToCraft() },
+                { label: "Careers", action: () => scrollToCraft() },
+              ]},
+              { title: "Support", items: [
+                { label: "Size Guide", action: () => scrollToCatalog() },
+                { label: "Resole Program", action: () => scrollToCatalog() },
+                { label: "Track Order", action: () => { setTrackOrderId(""); setView("tracking"); window.scrollTo({ top: 0, behavior: "smooth" }); } },
+              ]},
             ].map((col) => (
               <div key={col.title}>
                 <h3 className="text-[13px] text-gold-light mb-4 tracking-wider font-bold">{col.title}</h3>
                 <ul className="space-y-2.5">
                   {col.items.map((item) => (
-                    <li key={item}>
-                      <a href="#" className="text-sm text-cream/65 hover:text-gold-light transition-colors">{item}</a>
+                    <li key={item.label}>
+                      <button className="text-sm text-cream/65 hover:text-gold-light transition-colors cursor-pointer bg-transparent border-none p-0 text-left" onClick={item.action}>
+                        {item.label}
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -385,7 +474,7 @@ export default function App() {
             ))}
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-cream/40 as-mono">
-            <span>&copy; 2026 AURUM FOOTWEAR</span>
+            <span>&copy; 2026 KICKRIFT</span>
             <span>MADE WITH GOLD THREAD</span>
           </div>
         </div>
@@ -406,7 +495,7 @@ export default function App() {
         cart={cart} updateQty={handleUpdateQty} removeFromCart={handleRemoveFromCart}
         checkoutStep={checkoutStep} setCheckoutStep={setCheckoutStep}
         selectedPayment={selectedPayment} setSelectedPayment={setSelectedPayment}
-        currentCurrency={currency} currencySymbol={currencySymbol} currencyRate={currencyRate}
+        currencySymbol={currencySymbol} currencyRate={currencyRate}
         onPlaceOrder={handlePlaceOrder}
         lastOrder={ordersDatabase[Object.keys(ordersDatabase)[Object.keys(ordersDatabase).length - 1]]}
         onTrackOrder={handleTrackOrderFromId}
@@ -424,6 +513,7 @@ export default function App() {
       />
 
       <AuthModal
+        key={`${authModalOpen}-${authModalMode}`}
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onAuth={handleAuth}

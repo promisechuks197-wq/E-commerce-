@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Search, Menu, X, User, LogOut } from "lucide-react";
+import { useState } from "react";
+import { Search, X, User, LogOut } from "lucide-react";
 
 const CURRENCIES = [
   { code: "USD", symbol: "$", name: "United States Dollar" },
@@ -7,6 +7,8 @@ const CURRENCIES = [
   { code: "GBP", symbol: "\u00A3", name: "British Pound" },
   { code: "EUR", symbol: "\u20AC", name: "Euro" },
 ];
+
+const BRANDS = ["Nike", "Adidas", "New Balance", "Puma", "Converse", "Vans"];
 
 export default function Navbar({
   activeBrand,
@@ -50,69 +52,83 @@ export default function Navbar({
     setCurrencyDropdownOpen(false);
   };
 
+  const isActive = (brand) => activeBrand === brand;
+
   return (
     <header className="sticky top-0 z-30" style={{ background: "rgba(14,12,8,0.86)", backdropFilter: "blur(10px)", borderBottom: "1px solid rgba(201,162,39,0.18)" }}>
       <nav className="flex items-center justify-between px-5 lg:px-12 py-5 max-w-[1180px] mx-auto">
         {/* LOGO */}
         <div className="flex items-center cursor-pointer shrink-0" onClick={onHomeClick}>
           <span className="as-serif italic text-2xl tracking-wide text-cream">
-            AUR<span className="text-gold-light">UM</span>
+            KICK<span className="text-gold-light">RIFT</span>
           </span>
         </div>
 
         {/* NAV LINKS */}
-        <ul className="hidden lg:flex items-center gap-9 list-none">
+        <ul className="hidden lg:flex items-center gap-7 list-none">
           <li>
-            <span
-              className="text-sm font-medium text-cream relative pb-1 cursor-pointer hover:text-gold-light transition-colors"
+            <button
+              className={`text-sm font-medium cursor-pointer relative pb-1 transition-colors hover:text-gold-light bg-transparent border-none p-0 ${isActive("All") ? "text-gold-light" : "text-cream"}`}
               onClick={() => handleBrandSelect("All")}
             >
-              New Arrivals
-            </span>
+              All Brands
+              {isActive("All") && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gold rounded-full" />}
+            </button>
           </li>
-          {["Nike", "Adidas", "New Balance"].map((b) => (
+          {BRANDS.map((b) => (
             <li key={b}>
-              <span
-                className={`text-sm font-medium cursor-pointer relative pb-1 transition-colors ${activeBrand === b ? "text-gold-light" : "text-cream hover:text-gold-light"}`}
+              <button
+                className={`text-sm font-medium cursor-pointer relative pb-1 transition-colors hover:text-gold-light bg-transparent border-none p-0 ${isActive(b) ? "text-gold-light" : "text-cream"}`}
                 onClick={() => handleBrandSelect(b)}
               >
                 {b}
-              </span>
+                {isActive(b) && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-gold rounded-full" />}
+              </button>
             </li>
           ))}
           <li>
-            <span
-              className="text-sm font-medium text-cream cursor-pointer hover:text-gold-light transition-colors"
-              onClick={() => handleBrandSelect("Converse")}
+            <button
+              className="text-sm font-medium text-cream cursor-pointer hover:text-gold-light transition-colors bg-transparent border-none p-0"
+              onClick={() => { setActiveBrand("All"); onTrackOrderClick(); }}
             >
-              Collections
-            </span>
+              Track Order
+            </button>
           </li>
         </ul>
 
-        {/* SEARCH & ACTIONS */}
-        <div className="hidden md:flex items-center flex-1 max-w-[200px] mx-4">
-          <div className="relative w-full">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cream/40 pointer-events-none" />
-            <input
-              className="as-input pl-9 text-xs py-2"
-              placeholder="Search sneakers..."
-              value={query}
-              onChange={handleSearchChange}
-            />
-            {query && (
-              <button
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-cream/40 hover:text-cream"
-                onClick={() => { setQuery(""); scrollToCatalog(); }}
-              >
-                <X size={14} />
-              </button>
-            )}
+        {/* SEARCH */}
+        <div className="hidden md:flex items-center flex-1 max-w-[220px] mx-4">
+          <div className="relative w-full flex">
+            <div className="relative flex-1">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cream/40 pointer-events-none" />
+              <input
+                className="as-input !pl-10 !pr-10 text-xs py-2 w-full"
+                placeholder="Search sneakers..."
+                value={query}
+                onChange={handleSearchChange}
+                onKeyDown={(e) => { if (e.key === "Enter") scrollToCatalog(); }}
+              />
+              {query && (
+                <button
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-cream/40 hover:text-cream"
+                  onClick={() => { setQuery(""); scrollToCatalog(); }}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <button
+              className="ml-1.5 bg-gold/90 hover:bg-gold text-ink px-3 py-2 rounded-lg flex items-center justify-center transition-colors"
+              onClick={scrollToCatalog}
+              aria-label="Search"
+            >
+              <Search size={14} />
+            </button>
           </div>
         </div>
 
         {/* BUTTONS */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           {/* Currency */}
           <div className="relative">
             <button
@@ -191,6 +207,13 @@ export default function Navbar({
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
                       Track Orders
                     </button>
+                    <button
+                      className="w-full px-4 py-2 text-xs text-left text-cream/60 hover:bg-white/5 hover:text-cream flex items-center gap-2 transition-colors"
+                      onClick={() => { onAdminClick(); setUserDropdownOpen(false); }}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
+                      Admin Panel
+                    </button>
                     <div className="border-t border-white/5 mt-1 pt-1">
                       <button
                         className="w-full px-4 py-2 text-xs text-left text-red-400 hover:bg-red-500/10 flex items-center gap-2 transition-colors"
@@ -206,13 +229,6 @@ export default function Navbar({
           ) : (
             <button className="btn-gold hidden lg:flex text-xs py-2 px-5" onClick={onLoginClick}>
               Sign In
-            </button>
-          )}
-
-          {/* Shop Now (when logged in) */}
-          {user && (
-            <button className="btn-gold hidden lg:flex text-xs py-2 px-5" onClick={scrollToCatalog}>
-              Shop Now
             </button>
           )}
 
@@ -237,34 +253,87 @@ export default function Navbar({
       {/* Mobile Nav Panel */}
       {mobileNavOpen && (
         <div className="lg:hidden px-5 pb-5 bg-ink/97 border-t border-white/10">
-          <div className="relative w-full mt-3">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cream/40 pointer-events-none" />
-            <input className="as-input pl-9 text-xs" placeholder="Search sneakers..." value={query} onChange={handleSearchChange} />
+          <div className="relative w-full mt-3 flex">
+            <div className="relative flex-1">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-cream/40 pointer-events-none" />
+              <input
+                className="as-input pl-9 pr-8 text-xs w-full"
+                placeholder="Search sneakers..."
+                value={query}
+                onChange={handleSearchChange}
+                onKeyDown={(e) => { if (e.key === "Enter") { scrollToCatalog(); setMobileNavOpen(false); } }}
+              />
+              {query && (
+                <button
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-cream/40 hover:text-cream"
+                  onClick={() => { setQuery(""); scrollToCatalog(); }}
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+            <button
+              className="ml-1.5 bg-gold/90 hover:bg-gold text-ink px-3 py-2 rounded-lg flex items-center justify-center transition-colors"
+              onClick={() => { scrollToCatalog(); setMobileNavOpen(false); }}
+              aria-label="Search"
+            >
+              <Search size={14} />
+            </button>
           </div>
           <div className="flex flex-col gap-1 mt-4 font-medium text-sm text-cream/70">
-            <span className="py-2.5 border-b border-white/5 cursor-pointer hover:text-gold-light" onClick={() => handleBrandSelect("All")}>
-              All Sneakers
-            </span>
-            {["Nike", "Adidas", "New Balance", "Puma", "Converse", "Vans"].map((b) => (
-              <span key={b} className="py-2.5 border-b border-white/5 flex items-center justify-between cursor-pointer hover:text-gold-light" onClick={() => handleBrandSelect(b)}>
+            <button
+              className={`py-2.5 border-b border-white/5 cursor-pointer hover:text-gold-light flex items-center justify-between bg-transparent border-x-0 border-t-0 p-0 text-left ${isActive("All") ? "text-gold-light" : ""}`}
+              onClick={() => handleBrandSelect("All")}
+            >
+              <span>All Sneakers</span>
+              {isActive("All") && <span className="w-1.5 h-1.5 rounded-full bg-gold" />}
+            </button>
+            {BRANDS.map((b) => (
+              <button
+                key={b}
+                className={`py-2.5 border-b border-white/5 flex items-center justify-between cursor-pointer hover:text-gold-light bg-transparent border-x-0 border-t-0 p-0 text-left ${isActive(b) ? "text-gold-light" : ""}`}
+                onClick={() => handleBrandSelect(b)}
+              >
                 <span>{b}</span>
-                {activeBrand === b && <span className="w-1.5 h-1.5 rounded-full bg-gold" />}
-              </span>
+                {isActive(b) && <span className="w-1.5 h-1.5 rounded-full bg-gold" />}
+              </button>
             ))}
           </div>
-          <div className="flex items-center justify-between pt-3 mt-2 border-t border-white/5 text-[11px] text-cream/40 font-mono">
+          <div className="flex flex-col gap-1 mt-4 pt-3 border-t border-white/5 text-[11px] text-cream/40 font-mono">
             {user ? (
               <>
-                <span className="text-gold-light font-bold">{user.name.split(" ")[0]}</span>
-                <span className="cursor-pointer hover:text-gold-light" onClick={() => { setMobileNavOpen(false); onAdminClick(); }}>Admin</span>
-                <span className="cursor-pointer hover:text-gold-light" onClick={() => { setMobileNavOpen(false); onTrackOrderClick(); }}>Track Order</span>
-                <span className="cursor-pointer hover:text-red-400" onClick={() => { setMobileNavOpen(false); onLogout(); }}>Sign Out</span>
+                <div className="flex items-center justify-between pb-2 border-b border-white/5">
+                  <span className="text-gold-light font-bold">{user.name.split(" ")[0]}</span>
+                  <span className="text-cream/30 text-[10px]">{user.email}</span>
+                </div>
+                <button className="py-2 cursor-pointer hover:text-gold-light flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onProfileClick(); }}>
+                  <User size={13} /> My Profile
+                </button>
+                <button className="py-2 cursor-pointer hover:text-gold-light flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onTrackOrderClick(); }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                  Track Orders
+                </button>
+                <button className="py-2 cursor-pointer hover:text-gold-light flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onAdminClick(); }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
+                  Admin Panel
+                </button>
+                <button className="py-2 cursor-pointer hover:text-red-400 flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onLogout(); }}>
+                  <LogOut size={13} /> Sign Out
+                </button>
               </>
             ) : (
               <>
-                <span className="cursor-pointer hover:text-gold-light" onClick={() => { setMobileNavOpen(false); onLoginClick(); }}>Sign In</span>
-                <span className="cursor-pointer hover:text-gold-light" onClick={() => { setMobileNavOpen(false); onTrackOrderClick(); }}>Track Order</span>
-                <span className="cursor-pointer hover:text-gold-light" onClick={() => { setMobileNavOpen(false); onAdminClick(); }}>Admin</span>
+                <button className="py-2 cursor-pointer hover:text-gold-light flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onLoginClick(); }}>
+                  <User size={13} /> Sign In
+                </button>
+                <button className="py-2 cursor-pointer hover:text-gold-light flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onTrackOrderClick(); }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                  Track Orders
+                </button>
+                <button className="py-2 cursor-pointer hover:text-gold-light flex items-center gap-2 bg-transparent border-none p-0 text-left text-inherit font-inherit" onClick={() => { setMobileNavOpen(false); onAdminClick(); }}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></svg>
+                  Admin Panel
+                </button>
               </>
             )}
           </div>
